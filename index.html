@@ -537,7 +537,7 @@ const DATA = {
     { id: 'supply', name: '비품 신청',     short: '비품',   write: 'all' },   // 비품명·수량·사유·가격 + 처리상태(대기/구매완료/거절)를 쓰는 특별 게시판 (supplyBody 참고)
     { id: 'app',    name: '유용한 어플',   short: '어플',   write: 'all' },   // 이름·링크·설명을 쓰는 특별 게시판 (appBody 참고)
     { id: 'incident', name: '지적사항 및 사고사례', short: '지적·사고', write: 'all', comments: true },   // 제목·내용·사진으로 쓰는 일반 게시판. 다른 사람이 겪은 지적·사고 사례를 공유해 재발을 막기 위한 용도
-    { id: 'admin',  name: '관리자 게시판', short: '관리자', locked: true, menu: false, write: 'admin' },
+    { id: 'admin',  name: '관리자 게시판', short: '관리자', locked: true, menu: false, write: 'admin', comments: true },
   ],
   // 일반 게시판의 글 (board = 게시판 id)
   articles: [
