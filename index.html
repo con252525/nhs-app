@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NHS 팀 앱</title>
 <meta name="claude:search" content="NHS 인천공항 지상조업팀 사내 앱 시제품. 공지사항(경조사 안내·인사공고 포함), 큰 월간 스케줄 달력(날짜별 일정 추가·수정·삭제), 1팀 주간·야간 게시판, 2팀 게시판(장비 현황 포함), 위험요소 보고, 지적사항 및 사고사례, 팀별 차량관리(주간·야간 구분, 사용중·반납·정비입고, 문제보고), 칭찬합시다, 비품 신청, 유용한 어플(파일 첨부 가능), 조업 항공사 정보, 관리자 게시판(지각·조퇴·병가 관리 포함) 메뉴가 있고, 각 게시판 밑에 이름·제목·내용 검색칸이 있습니다. 홈 화면에는 인천공항 실시간 날씨·저시정 확인 바로가기도 있습니다. 구성원은 자기 글만, 관리자(최대 20명, 전체 권한A·일상 권한B)는 모든 글을 수정·삭제합니다. 글·위험요소 보고·차량 문제보고에 사진을, 유용한 어플 글에는 파일을 첨부할 수 있습니다. 팀 게시판에는 조별 근무 스케줄과 자유 게시판이 있고, 스마트폰·PC 모두 쓸 수 있는 반응형 화면입니다. 처음에 로그인·회원가입(아이디 자동 생성, 관리자 승인) 화면이 나오고, 내 정보 화면에서 회원 탈퇴도 할 수 있습니다. 공항 주기장 표지판처럼 검정 바탕에 노란색을 쓴 디자인이고, 예시 데이터로 채워진 데모입니다.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -328,6 +333,8 @@ a.filechip:hover{background:var(--fill-2)}
   .scroll{padding:4px 8px}
 }
 </style>
+</head>
+<body>
 
 <div class="app">
   <nav id="nav" aria-label="메뉴"></nav>
@@ -2592,3 +2599,5 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.zoom) 
   } catch (_) { /* 세션 확인에 실패해도 로그인 화면으로 자연스럽게 진행 */ }
 })();
 </script>
+</body>
+</html>
