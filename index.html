@@ -1700,7 +1700,7 @@ let SCHEDULES_RAW = [], SCHEDULE_ROWS_RAW = [];
 let WX = null;            // { visM, visText, tempC, wind, wxText, level, time } 또는 null(아직 못 받아옴)
 async function fetchWx() {
   try {
-    const res = await fetch('https://aviationweather.gov/api/data/metar?ids=RKSI&format=json', { cache: 'no-store' });
+    const res = await fetch('/api/metar', { cache: 'no-store' });
     if (!res.ok) return;
     const [m] = await res.json();
     if (!m) return;
