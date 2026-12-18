@@ -731,6 +731,7 @@ const S = {
 // 로그인 유지는 Supabase 자체 세션(브라우저 localStorage 안에 Supabase 가 직접 관리)을 그대로 씁니다.
 // 로그아웃: 화면은 바로 정리하고, 서버 쪽 로그아웃 요청은 뒤에서 처리합니다 (기다리지 않음).
 function doLogout() {
+  stopSessionWatch();
   S.me = null; S.edit = null; S.confirm = null; S.authMsg = null; S.pwMsg = null;
   supabase.auth.signOut().catch(() => {});
 }
@@ -1895,6 +1896,29 @@ async function sha(text) {
 const authMsg = (kind, text) => { S.authMsg = { kind, text }; };
 const pwMsg = (kind, text) => { S.pwMsg = { kind, text }; };
 
+/* 중복 로그인 방지: profiles.session_token 한 칸에 "지금 이 계정으로 로그인된 기기"의 토큰을 저장해 둡니다.
+   로그인할 때마다 새 토큰으로 덮어쓰므로, 같은 계정으로 다른 기기에서 로그인하면 이전 기기가 들고 있던 토큰은
+   서버 값과 달라집니다. 그걸 20초마다 확인해서, 달라졌으면("다른 곳에서 로그인했구나") 자동으로 로그아웃시킵니다.
+   ⚠️ Supabase 쪽에 profiles 테이블 session_token(text, 널 허용) 칸이 있어야 동작합니다. */
+let MY_SESSION_TOKEN = null;
+let sessionCheckTimer = null;
+function startSessionWatch() {
+  stopSessionWatch();
+  sessionCheckTimer = setInterval(async () => {
+    if (!S.me || !S.me.id) return;
+    try {
+      const { data, error } = await supabase.from('profiles').select('session_token').eq('id', S.me.id).single();
+      if (error || !data) return;   // 확인 실패(네트워크 등)는 그냥 다음 번에 다시 확인
+      if (data.session_token !== MY_SESSION_TOKEN) {
+        doLogout();
+        authMsg('bad', '다른 기기·브라우저에서 로그인되어 자동으로 로그아웃되었습니다.');
+        render();
+      }
+    } catch (_) { /* 확인 실패는 무시하고 다음 번에 다시 확인 */ }
+  }, 20000);
+}
+function stopSessionWatch() { if (sessionCheckTimer) { clearInterval(sessionCheckTimer); sessionCheckTimer = null; } MY_SESSION_TOKEN = null; }
+
 function viewAuth() {
   const login = S.authTab === 'login';
   const msg = S.authMsg ? `<div class="msg ${S.authMsg.kind}" role="status">${esc(S.authMsg.text)}</div>` : '';
@@ -2413,8 +2437,13 @@ const FORM = {
       const prof = await fetchProfile(data.user.id);
       if (!prof || prof.retired_at) { await supabase.auth.signOut(); return authMsg('bad', '아이디 또는 비밀번호가 맞지 않습니다.'); }
       if (!prof.approved) { await supabase.auth.signOut(); return authMsg('bad', '관리자 승인을 기다리는 중입니다. 승인되면 로그인할 수 있습니다.'); }
+      // 중복 로그인 방지: 새 토큰으로 덮어씁니다. 같은 계정이 다른 곳에 로그인돼 있었다면, 그쪽은 20초 안에 자동 로그아웃됩니다
+      const token = crypto.randomUUID();
+      await supabase.from('profiles').update({ session_token: token }).eq('id', prof.id);
+      MY_SESSION_TOKEN = token;
       S.me = { name: prof.name, grp: prof.grp, emp: prof.emp, id: prof.id, admin: !!prof.is_admin, adminRole: prof.admin_role };
       S.authMsg = null; S.edit = null;
+      startSessionWatch();
       if (S.me.admin) refreshPending(); refreshRoster(); refreshContent();
     } catch (e) { authMsg('bad', '로그인 중 문제가 발생했습니다: ' + (e && e.message ? e.message : e)); }
   },
@@ -2616,6 +2645,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.zoom) 
       const prof = await fetchProfile(session.user.id);
       if (prof && prof.approved && !prof.retired_at) {
         S.me = { name: prof.name, grp: prof.grp, emp: prof.emp, id: prof.id, admin: !!prof.is_admin, adminRole: prof.admin_role };
+        MY_SESSION_TOKEN = prof.session_token || null;   // 새로고침일 뿐 새 로그인이 아니므로, 서버 토큰을 덮어쓰지 않고 그대로 받아옵니다
+        startSessionWatch();
         if (S.me.admin) refreshPending(); refreshRoster(); refreshContent();
       } else {
         await supabase.auth.signOut();   // 승인 취소·퇴사 처리된 계정은 자동 로그아웃
